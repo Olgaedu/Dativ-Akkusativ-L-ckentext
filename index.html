@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bild + Lückentext (Artikel & Adjektive)</title>
+  <style>
+    :root{ --bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#475569;--brand:#2563eb;--ok:#16a34a;--err:#b91c1c;--border:#e2e8f0 }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;background:var(--bg);color:var(--ink)}
+    header{padding:1rem 1.25rem;background:var(--bg);border-bottom:1px solid var(--border)}
+    main{max-width:980px;margin:1rem auto;padding:0 1rem;display:grid;gap:1rem}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem;box-shadow:0 6px 20px rgba(2,6,23,.06)}
+    .preview{display:grid;place-items:center}
+    .preview img{max-width:100%;max-height:420px;border-radius:12px}
+    .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+    select{padding:.55rem .7rem;border:1px solid var(--border);border-radius:10px;background:#f1f5f9;font-weight:600}
+    button{padding:.7rem 1rem;border-radius:12px;border:1px solid var(--border);background:#eef2f7;cursor:pointer;font-weight:700}
+    button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+    .muted{color:var(--muted)}
+    .feedback{margin-top:.5rem;font-weight:600}
+    .ok{color:var(--ok)}
+    .err{color:var(--err)}
+    .progress{font-variant-numeric:tabular-nums}
+    .cloze{padding:.75rem;border:1px dashed var(--border);border-radius:10px;background:#fbfdff}
+    .sentence{line-height:1.8}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  </style>
+</head>
+<body><!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dativ & Akkusativ Verb-Übung</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: #4a4a4a;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        #verb-container {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #e9ecef;
+            border: 2px dashed #adb5bd;
+            border-radius: 8px;
+            cursor: grab;
+            transition: transform 0.2s ease-in-out;
+            user-select: none;
+            display: inline-block;
+        }
+
+        #verb-container:active {
+            cursor: grabbing;
+        }
+
+        #drop-zones {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+
+        .drop-zone {
+            flex: 1;
+            margin: 0 10px;
+            padding: 40px 20px;
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+            position: relative;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #e9f5ff;
+            border-color: #0056b3;
+        }
+
+        #result-container {
+            margin-top: 40px;
+            font-size: 1.4em;
+            color: #555;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease-in-out;
+            opacity: 0;
+        }
+
+        #relative-clause {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        #relative-pronoun {
+            font-size: 1em;
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        #relative-pronoun.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #218838;
+        }
+        
+        #relative-pronoun.incorrect {
+            background-color: #dc3545;
+            color: white;
+            border-color: #c82333;
+        }
+
+        #next-button {
+            padding: 12px 24px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        #next-button:hover {
+            background-color: #0056b3;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dativ oder Akkusativ?</h1>
+        <div id="verb-container" draggable="true"></div>
+
+        <div id="drop-zones">
+            <div id="dativ-zone" class="drop-zone" data-case="dativ">Dativ</div>
+            <div id="akkusativ-zone" class="drop-zone" data-case="akkusativ">Akkusativ</div>
+        </div>
+
+        <div id="result-container" class="hidden">
+            <p id="relative-clause"></p>
+            <button id="next-button" class="hidden">Nächstes Verb</button>
+        </div>
+    </div>
+
+    <script>
+        const verbsData = {
+            dativ: [
+                { verb: 'antworten', clause: 'Das ist der Mann, ... ich antworte.', pronoun: 'dem' },
+                { verb: 'danken', clause: 'Das ist die Frau, ... ich danke.', pronoun: 'der' },
+                { verb: 'folgen', clause: 'Das ist das Auto, ... wir folgen.', pronoun: 'dem' },
+                { verb: 'gefallen', clause: 'Das ist das Kleid, ... mir gefällt.', pronoun: 'das' },
+                { verb: 'gehören', clause: 'Das ist das Buch, ... mir gehört.', pronoun: 'das' },
+                { verb: 'glauben', clause: 'Das ist der Freund, ... ich nicht glaube.', pronoun: 'dem' },
+                { verb: 'helfen', clause: 'Das ist die Mutter, ... ich helfe.', pronoun: 'der' },
+                { verb: 'schmecken', clause: 'Das ist die Pizza, ... mir nicht schmeckt.', pronoun: 'die' },
+                { verb: 'widersprechen', clause: 'Das ist der Kollege, ... ich oft widerspreche.', pronoun: 'dem' },
+                { verb: 'zuhören', clause: 'Das ist die Lehrerin, ... ich zuhöre.', pronoun: 'der' },
+                { verb: 'stehen', clause: 'Das ist das Kleid, ... dir gut steht.', pronoun: 'das' },
+                { verb: 'passen', clause: 'Das ist die Hose, ... mir nicht passt.', pronoun: 'die' }
+            ],
+            akkusativ: [
+                { verb: 'abholen', clause: 'Das ist der Freund, ... ich am Bahnhof abhole.', pronoun: 'den' },
+                { verb: 'absagen', clause: 'Das ist der Termin, ... wir absagen müssen.', pronoun: 'den' },
+                { verb: 'anrufen', clause: 'Das ist der Kollege, ... ich anrufen möchte.', pronoun: 'den' },
+                { verb: 'beantworten', clause: 'Das ist die Frage, ... ich beantworte.', pronoun: 'die' },
+                { verb: 'bearbeiten', clause: 'Das ist der Text, ... ich bearbeiten muss.', pronoun: 'den' },
+                { verb: 'bedienen', clause: 'Das ist das Gerät, ... man bedienen kann.', pronoun: 'das' },
+                { verb: 'beeinflussen', clause: 'Das ist das Argument, ... mich beeinflusst.', pronoun: 'das' },
+                { verb: 'bekämpfen', clause: 'Das ist die Krankheit, ... man bekämpfen muss.', pronoun: 'die' },
+                { verb: 'benutzen', clause: 'Das ist das Handy, ... ich jeden Tag benutze.', pronoun: 'das' },
+                { verb: 'bestehen', clause: 'Das ist die Prüfung, ... ich bestehen möchte.', pronoun: 'die' },
+                { verb: 'besuchen', clause: 'Das ist die Freundin, ... ich besuchen will.', pronoun: 'die' },
+                { verb: 'bezahlen', clause: 'Das ist das Essen, ... ich bezahle.', pronoun: 'das' },
+                { verb: 'brauchen', clause: 'Das ist das Salz, ... wir brauchen.', pronoun: 'das' },
+                { verb: 'empfangen', clause: 'Das sind die Gäste, ... wir empfangen.', pronoun: 'die' },
+                { verb: 'entwickeln', clause: 'Das ist das Projekt, ... wir entwickeln.', pronoun: 'das' },
+                { verb: 'erhalten', clause: 'Das ist die Nachricht, ... ich erhalten habe.', pronoun: 'die' },
+                { verb: 'erwarten', clause: 'Das sind die Gäste, ... wir erwarten.', pronoun: 'die' },
+                { verb: 'essen', clause: 'Das ist die Suppe, ... wir essen.', pronoun: 'die' },
+                { verb: 'finden', clause: 'Das ist der Schrank, ... ich schön finde.', pronoun: 'den' },
+                { verb: 'genießen', clause: 'Das ist der Abend, ... wir genießen.', pronoun: 'den' },
+                { verb: 'haben', clause: 'Das ist der Garten, ... ich habe.', pronoun: 'den' },
+                { verb: 'hinterlassen', clause: 'Das ist die Nachricht, ... Sie hinterlassen können.', pronoun: 'die' },
+                { verb: 'hören', clause: 'Das ist die Musik, ... ich gerne höre.', pronoun: 'die' },
+                { verb: 'kennen', clause: 'Das ist der Mann, ... ich kenne.', pronoun: 'den' },
+                { verb: 'kennenlernen', clause: 'Das ist die Frau, ... ich kennenlernen möchte.', pronoun: 'die' },
+                { verb: 'kopieren', clause: 'Das ist das Dokument, ... ich kopieren will.', pronoun: 'das' },
+                { verb: 'lesen', clause: 'Das ist das Buch, ... ich lese.', pronoun: 'das' },
+                { verb: 'lieben', clause: 'Das ist die Frau, ... ich liebe.', pronoun: 'die' },
+                { verb: 'lösen', clause: 'Das ist die Aufgabe, ... wir lösen müssen.', pronoun: 'die' },
+                { verb: 'möchten', clause: 'Das ist der Tee, ... ich trinken möchte.', pronoun: 'den' },
+                { verb: 'mögen', clause: 'Das ist der Kaffee, ... ich nicht mag.', pronoun: 'den' },
+                { verb: 'planen', clause: 'Das ist die Reise, ... wir planen.', pronoun: 'die' },
+                { verb: 'präsentieren', clause: 'Das ist das Projekt, ... wir morgen präsentieren.', pronoun: 'das' },
+                { verb: 'respektieren', clause: 'Das sind die Regeln, ... man respektieren muss.', pronoun: 'die' },
+                { verb: 'riechen', clause: 'Das ist das Essen, ... gut riecht.', pronoun: 'das' },
+                { verb: 'sehen', clause: 'Das ist der Film, ... wir sehen.', pronoun: 'den' },
+                { verb: 'speichern', clause: 'Das ist das Dokument, ... ich speichern muss.', pronoun: 'das' },
+                { verb: 'stehlen', clause: 'Das ist das Geld, ... er gestohlen hat.', pronoun: 'das' },
+                { verb: 'stören', clause: 'Das ist der Mann, ... ich nicht stören will.', pronoun: 'den' },
+                { verb: 'suchen', clause: 'Das ist die Tasche, ... ich suche.', pronoun: 'die' },
+                { verb: 'trinken', clause: 'Das ist der Kaffee, ... ich trinke.', pronoun: 'den' },
+                { verb: 'unterstützen', clause: 'Das ist der Freund, ... ich unterstütze.', pronoun: 'den' },
+                { verb: 'vereinbaren', clause: 'Das ist der Termin, ... wir vereinbaren.', pronoun: 'den' },
+                { verb: 'vergessen', clause: 'Das ist der Name, ... ich vergessen habe.', pronoun: 'den' },
+                { verb: 'vorbereiten', clause: 'Das ist der Vortrag, ... wir vorbereiten.', pronoun: 'den' },
+                { verb: 'würzen', clause: 'Das ist die Suppe, ... man würzen muss.', pronoun: 'die' }
+            ]
+        };
+
+        const allVerbs = [...verbsData.dativ, ...verbsData.akkusativ];
+        let shuffledVerbs = [];
+        let currentIndex = 0;
+        let currentVerbObj = null;
+
+        const verbContainer = document.getElementById('verb-container');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const resultContainer = document.getElementById('result-container');
+        const relativeClauseEl = document.getElementById('relative-clause');
+        const nextButton = document.getElementById('next-button');
+
+        // Shuffles the array
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Starts the exercise
+        function startExercise() {
+            shuffledVerbs = shuffle([...allVerbs]);
+            currentIndex = 0;
+            displayNextVerb();
+        }
+
+        // Displays the next verb from the shuffled list
+        function displayNextVerb() {
+            if (currentIndex >= shuffledVerbs.length) {
+                // End of the exercise
+                verbContainer.textContent = 'Übung beendet!';
+                verbContainer.draggable = false;
+                dropZones.forEach(zone => zone.classList.add('hidden'));
+                resultContainer.classList.add('hidden');
+                return;
+            }
+
+            currentVerbObj = shuffledVerbs[currentIndex];
+            verbContainer.textContent = currentVerbObj.verb;
+            verbContainer.draggable = true;
+            verbContainer.style.display = 'block';
+
+            // Reset UI
+            resultContainer.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            dropZones.forEach(zone => {
+                zone.classList.remove('drag-over');
+                zone.style.opacity = 1;
+            });
+            verbContainer.style.transform = 'translateY(0)';
+        }
+
+        // Drag and Drop Events
+        verbContainer.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', e.target.textContent);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.target.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', (e) => {
+                e.target.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+
+                const droppedCase = zone.dataset.case;
+                const verbCase = verbsData.dativ.includes(currentVerbObj) ? 'dativ' : 'akkusativ';
+
+                if (droppedCase === verbCase) {
+                    // Correct assignment
+                    verbContainer.style.transform = `translateY(${zone.offsetTop - verbContainer.offsetTop + (zone.offsetHeight / 2 - verbContainer.offsetHeight / 2)}px) translateX(${zone.offsetLeft - verbContainer.offsetLeft + (zone.offsetWidth / 2 - verbContainer.offsetWidth / 2)}px)`;
+                    verbContainer.draggable = false;
+                    setTimeout(() => {
+                        verbContainer.style.display = 'none';
+                        showRelativeClause();
+                    }, 500); // Wait for the transition
+                } else {
+                    // Incorrect assignment
+                    alert("Falsch! Das Verb " + currentVerbObj.verb + " ist " + (verbCase === 'dativ' ? 'ein Dativ-Verb.' : 'ein Akkusativ-Verb.'));
+                }
+            });
+        });
+
+        // Displays the relative clause with a dropdown
+        function showRelativeClause() {
+            resultContainer.style.opacity = 0;
+            resultContainer.classList.remove('hidden');
+            
+            const clause = currentVerbObj.clause;
+            const pronounPlaceholder = '...';
+            const pronounIndex = clause.indexOf(pronounPlaceholder);
+            
+            const beforePronoun = clause.substring(0, pronounIndex);
+            const afterPronoun = clause.substring(pronounIndex + pronounPlaceholder.length);
+            
+            const pronounOptions = generatePronounOptions(currentVerbObj.pronoun);
+
+            const selectHTML = `<select id="relative-pronoun">
+                                    <option value="" disabled selected>---</option>
+                                    ${pronounOptions.map(p => `<option value="${p}">${p}</option>`).join('')}
+                                </select>`;
+            
+            relativeClauseEl.innerHTML = `${beforePronoun}${selectHTML}${afterPronoun}`;
+            
+            const selectElement = document.getElementById('relative-pronoun');
+            selectElement.addEventListener('change', checkPronoun);
+            
+            setTimeout(() => {
+                resultContainer.style.opacity = 1;
+            }, 10);
+        }
+
+        // Generates correct and incorrect pronoun options
+        function generatePronounOptions(correctPronoun) {
+            const allPronouns = ['der', 'die', 'das', 'den', 'dem'];
+            const incorrectOptions = allPronouns.filter(p => p !== correctPronoun);
+            
+            const options = [correctPronoun];
+            // Add a few incorrect random options
+            for (let i = 0; i < 2 && incorrectOptions.length > 0; i++) {
+                const randomIndex = Math.floor(Math.random() * incorrectOptions.length);
+                options.push(incorrectOptions.splice(randomIndex, 1)[0]);
+            }
+            return shuffle(options);
+        }
+
+        // Checks if the selected pronoun is correct
+        function checkPronoun(e) {
+            const selectedPronoun = e.target.value;
+            const selectElement = e.target;
+            
+            if (selectedPronoun === currentVerbObj.pronoun) {
+                selectElement.classList.remove('incorrect');
+                selectElement.classList.add('correct');
+                selectElement.disabled = true;
+                nextButton.classList.remove('hidden');
+                currentIndex++;
+            } else {
+                selectElement.classList.add('incorrect');
+            }
+        }
+        
+        nextButton.addEventListener('click', () => {
+            displayNextVerb();
+        });
+
+        // Initialize the exercise
+        startExercise();
+
+    </script>
+</body>
+</html>
